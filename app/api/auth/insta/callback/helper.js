@@ -1,0 +1,50 @@
+import { NextResponse } from "next/server";
+import { User } from "../../../../../services/schemas/account";
+
+export async function successAttempt(
+  userId,
+  primaryEmail,
+  user_id,
+  username,
+  profile_picture_url,
+  llat,
+) {
+  const user = await User.findOneAndUpdate(
+    {
+      clerkUserId: userId,
+    },
+    {
+      $setOnInsert: {
+        clerkUserId: userId,
+        email: primaryEmail,
+        instagramAccounts: [
+          {
+            instagramUserId: user_id,
+            username: username,
+            profile_picture: profile_picture_url,
+            access_token: llat,
+          },
+        ],
+      },
+    },
+  );
+
+  // first i have to check that the same insta account is not added again
+  const accounts = user.instagramAccounts;
+  const existingAccount = accounts.some((ele) => {
+    return ele.instagramUserId === user_id;
+  });
+
+  if (existingAccount) {
+    return NextResponse.redirect("/");
+  }
+  if (0 < accounts.length && accounts.length < 5) {
+    accounts[accounts.length] = {
+      instagramUserId: user_id,
+      username: username,
+      profile_picture: profile_picture_url,
+      access_token: llat,
+    };
+  }
+  await user.save();
+}
