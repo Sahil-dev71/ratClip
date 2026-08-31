@@ -1,8 +1,9 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 
 function Dashboard() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+  const [data, setData] = useState(null);
 
   const loginFunction = async () => {
     try {
@@ -28,25 +29,70 @@ function Dashboard() {
       console.log("Error in LoginFunction: ", error);
     }
   };
+
+  const userData = async () => {
+    try {
+      const res = await fetch("api/user", {
+        method: "GET",
+      });
+
+      const response = await res.json();
+      if (!response.data) {
+        setMessage(response.message);
+        return;
+      }
+      const aaounts = response.data.instagramAccounts;
+      setData(aaounts);
+    } catch (error) {
+      console.log("the error is in userData function :", error);
+      setMessage("The Error is in UserData Function");
+    }
+  };
+  useEffect(async () => {
+    userData();
+  }, []);
   return (
     <div>
-      <div id="insta-login">
+      {/**
+       * This section is for the Account details
+       */}
+      <div className="account-centre">
+        {data.map((element) => {
+          <AccountCard account={element} />;
+        })}
+        {Array.from({ length: 5 - data.length }).map((ele) => (
+          <div id="insta-login">
+            <label htmlFor="insta-login"></label>
+            <button id="insta-login" onClick={loginFunction} disabled={loading}>
+              click here to connect your insta account
+            </button>
+          </div>
+        ))}
+      </div>
+      <div className="message">
+        {message ? (
+          <div>
+            <h3>{message}</h3>
+          </div>
+        ) : (
+          <div>
+            <h4>There is no message</h4>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+{
+  /**
+  <div id="insta-login">
         <label htmlFor="insta-login"></label>
         <button id="insta-login" onClick={loginFunction} disabled={loading}>
           click here to connect your insta account
         </button>
       </div>
-      {message ? (
-        <div>
-          <h3>{message}</h3>
-        </div>
-      ) : (
-        <div>
-          <h4>There is no message</h4>
-        </div>
-      )}
-    </div>
-  );
+  */
 }
 
 export default Dashboard;
