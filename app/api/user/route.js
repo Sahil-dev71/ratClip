@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
-import { auth } from "@clerk/nextjs";
+import { auth } from "@clerk/nextjs/server";
 import {User} from "../../../services/schemas/account"
+import {db}  from "../../../services/db"
 
-export default async function GET(request) {
+export async function GET(request) {
     try {
        const {userId} = await auth();
        if(!userId){
@@ -12,7 +13,7 @@ export default async function GET(request) {
             message: "User is not Authenticated"
         })
        }
-
+       console.log("api/user 15 line :",userId);
        const user = await User.findOne({
         clerkUserId : userId,
        })

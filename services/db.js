@@ -1,9 +1,16 @@
 import mongoose from "mongoose";
+import dns from "dns";
+
+dns.setServers(["8.8.8.8", "1.1.1.1"]);
 
 const uri = process.env.MONGO_URI;
+if(!uri){
+    throw new Error("MONGO_URI is not defined");
+}
+console.log(uri);
 
 if(mongoose.connection.readyState===0){
-    mongoose.connect(uri).catch(e=>{
+   await mongoose.connect(uri).catch(e=>{
         console.log("database is not connected due to : ",e)
     })
 }

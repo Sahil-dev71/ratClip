@@ -1,9 +1,11 @@
+"use client"
 import React, { useEffect, useState } from "react";
+import AccountCard from "./AccountCard"
 
 function Dashboard() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
-  const [data, setData] = useState(null);
+  const [data, setData] = useState([]);
 
   const loginFunction = async () => {
     try {
@@ -32,23 +34,26 @@ function Dashboard() {
 
   const userData = async () => {
     try {
-      const res = await fetch("api/user", {
+      const res = await fetch("/api/user", {
         method: "GET",
       });
 
       const response = await res.json();
+      console.log("response of app/dashboard userData function",response);
       if (!response.data) {
         setMessage(response.message);
         return;
       }
-      const aaounts = response.data.instagramAccounts;
-      setData(aaounts);
+      const accounts = response.data.instagramAccounts;
+      if(accounts){
+        setData(accounts);
+      }
     } catch (error) {
       console.log("the error is in userData function :", error);
       setMessage("The Error is in UserData Function");
     }
   };
-  useEffect(async () => {
+  useEffect(() => {
     userData();
   }, []);
   return (
@@ -57,11 +62,11 @@ function Dashboard() {
        * This section is for the Account details
        */}
       <div className="account-centre">
-        {data.map((element) => {
-          <AccountCard account={element} />;
-        })}
-        {Array.from({ length: 5 - data.length }).map((ele) => (
-          <div id="insta-login">
+        {data.map((element) => (
+          <AccountCard account={element} key={element.instagramUserId} />
+        ))}
+        {Array.from({ length: 5 - data.length }).map((ele,index) => (
+          <div id="insta-login" key={index}>
             <label htmlFor="insta-login"></label>
             <button id="insta-login" onClick={loginFunction} disabled={loading}>
               click here to connect your insta account

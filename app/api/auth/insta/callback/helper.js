@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { User } from "../../../../../services/schemas/account";
+import {db}  from "../../../services/db"
+
 
 export async function successAttempt(
   userId,
@@ -27,6 +29,7 @@ export async function successAttempt(
         ],
       },
     },
+    { upsert: true, new: true }  
   );
 
   // first i have to check that the same insta account is not added again
@@ -39,12 +42,22 @@ export async function successAttempt(
     return NextResponse.redirect("/");
   }
   if (0 < accounts.length && accounts.length < 5) {
-    accounts[accounts.length] = {
-      instagramUserId: user_id,
-      username: username,
-      profile_picture: profile_picture_url,
-      access_token: llat,
-    };
+    user.instagramAccounts=[
+      ...accounts,
+      {
+        instagramUserId: user_id,
+        username,
+        profile_picture: profile_picture_url,
+        access_token: llat,
+      }
+    ]
+    // accounts[accounts.length] = {
+    //   instagramUserId: user_id,
+    //   username: username,
+    //   profile_picture: profile_picture_url,
+    //   access_token: llat,
+    // };
   }
   await user.save();
+  return user;
 }

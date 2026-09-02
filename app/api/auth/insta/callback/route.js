@@ -1,8 +1,11 @@
-import { auth } from "@clerk/nextjs";
+import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import { User } from "../../../../../services/schemas/account";
 import { clerkClient } from "@clerk/nextjs/server";
 import { successAttempt } from "./helper";
+import {db}  from "../../../services/db"
+
+
 
 async function errorAttempt(userId, email) {
   const user = await User.findOneAndUpdate(
@@ -35,7 +38,7 @@ async function errorAttempt(userId, email) {
     const doc = user.instagramAccounts[length - 1];
     const cond = doc.username === "attempt failed";
     if (cond) {
-      const value = Number(user.instagramAccounts.instagramUserId);
+      let value = Number(user.instagramAccounts.instagramUserId);
       user.instagramAccounts[length - 1] = {
         instagramUserId: `${++value}`,
         ...doc,
@@ -60,12 +63,13 @@ async function errorAttempt(userId, email) {
 export async function GET(request) {
   try {
     const { userId } = await auth();
+    const dashboard = process.env.APP_URL
     if (!userId) {
       console.log("api/auth/insta/callback authenitcation needed");
-      return NextResponse.redirect(new URL("/", request.url));
+      return NextResponse.redirect(new URL(dashboard));
     }
     const client = await clerkClient();
-    const user = client.users.getUser(userId);
+    const user = await client.users.getUser(userId);
     const primaryEmail = user.emailAddresses.find(
       (email) => email.id === user.primaryEmailAddressId,
     )?.emailAddress;
@@ -74,7 +78,7 @@ export async function GET(request) {
     if (!code) {
       console.log("api/auth/insta/callback error is : ", searchParams.error);
       errorAttempt(userId, primaryEmail);
-      return NextResponse.redirect("/");
+      return NextResponse.redirect(dashboard);
     }
 
     // Code Exchange for access token
@@ -85,20 +89,30 @@ export async function GET(request) {
     formData.append("redirect_uri", process.env.REDIRECT_URI);
     formData.append("code", code);
     const res = await fetch(" https://api.instagram.com/oauth/access_token", {
-      method: POST,
+      method: "POST",
       body: formData,
     });
     const response = await res.json();
-    const data = response.data;
-    if (!data) {
+    // const data = response.data;
+    
+    if (!response) {
       errorAttempt(userId, primaryEmail);
       console.log(
         "Code Exchange method in api/auth/insta/callback : ",
         response,
       );
-      return NextResponse.redirect("/");
+      return NextResponse.redirect(dashboard);
     }
-    const { access_token } = data[0];
+    // const { access_token } = data[0];
+    const {access_token} = response;
+       if (!access_token) {
+      errorAttempt(userId, primaryEmail);
+      console.log(
+        "There is no access code in /api/auth/insta/callback : ",
+        response,
+      );
+      return NextResponse.redirect(dashboard);
+    }
 
     // access token is exchanged for long lived access token
     const url = new URL("https://graph.instagram.com/access_token");
@@ -112,12 +126,13 @@ export async function GET(request) {
     // llat = long lived access token
     const responseLLAT = await resLLAT.json();
     const llat = responseLLAT.access_token;
+    console.log("api/auth/insta/callback 125 : ",responseLLAT);
 
     // user Data to store in the database
     const userUrl = new URL("https://graph.instagram.com/v26.0/me");
     userUrl.searchParams.append(
       "fields",
-      "user_id,username,profile_picture_url",
+      "id,username,profile_picture_url",
     );
     userUrl.searchParams.append("access_token", llat);
     const userRes = await fetch(userUrl, {
@@ -131,7 +146,7 @@ export async function GET(request) {
         {
           $setOnInsert: {
             clerkUserId: userId,
-            email: email,
+            email: primaryEmail,
             instagramAccounts: [
               {
                 instagramUserId: "1",
@@ -168,11 +183,12 @@ export async function GET(request) {
       }
     }
     // now i have to just add the userData in the instagramAccounts array
-    const {user_id,username,profile_picture_url} = userData.data[0];
+    // const {user_id,username,profile_picture_url} = userData.data[0];
+    const {id: user_id,username,profile_picture_url} = userData.data;
 
 
     await successAttempt(userId, primaryEmail,user_id,username,profile_picture_url,llat);
-    return NextResponse.redirect("/");
+    return NextResponse.redirect(dashboard);
    
   } catch (error) {
     console.log("api/auth/insta/callback error is : ", error);
