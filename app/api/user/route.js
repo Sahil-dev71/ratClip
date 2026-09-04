@@ -13,7 +13,7 @@ export async function GET(request) {
             message: "User is not Authenticated"
         })
        }
-       console.log("api/user 15 line :",userId);
+    //    console.log("api/user 15 line :",userId);
        const user = await User.findOne({
         clerkUserId : userId,
        })
@@ -25,7 +25,7 @@ export async function GET(request) {
             message: "User is new on Web",
         })
        }
-       console.log("user data is found : ",user);
+    //    console.log("user data is found : ",user);
        return NextResponse.json({
         status : 200,
         message : "user is found",

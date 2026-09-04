@@ -40,7 +40,7 @@ async function errorAttempt(userId, email) {
     if (cond) {
       let value = Number(user.instagramAccounts.instagramUserId);
       user.instagramAccounts[length - 1] = {
-        instagramUserId: `${++value}`,
+        instagramUserId: `${value+1}`,
         ...doc,
       };
     } else {
@@ -54,18 +54,18 @@ async function errorAttempt(userId, email) {
   }
 
   const newUser = await user.save();
-  console.log(
-    "api/auth/insta/callback in the errorAttempt function user data is :",
-    newUser,
-  );
+  // console.log(
+  //   "api/auth/insta/callback in the errorAttempt function user data is :",
+  //   newUser,
+  // );
 }
 
 export async function GET(request) {
   try {
     const { userId } = await auth();
-    const dashboard = process.env.APP_URL
+    const dashboard = process.env.APP_URL;
     if (!userId) {
-      console.log("api/auth/insta/callback authenitcation needed");
+      // console.log("api/auth/insta/callback authenitcation needed");
       return NextResponse.redirect(new URL(dashboard));
     }
     const client = await clerkClient();
@@ -76,7 +76,7 @@ export async function GET(request) {
     const { searchParams } = new URL(request.url);
     const code = searchParams.get("code");
     if (!code) {
-      console.log("api/auth/insta/callback error is 80: ", searchParams.error);
+      // console.log("api/auth/insta/callback error is 80: ", searchParams.error);
       errorAttempt(userId, primaryEmail);
       return NextResponse.redirect(dashboard);
     }
@@ -126,7 +126,11 @@ export async function GET(request) {
     // llat = long lived access token
     const responseLLAT = await resLLAT.json();
     const llat = responseLLAT.access_token;
-    console.log("api/auth/insta/callback 125 : ",responseLLAT);
+    if(!llat){
+      console.log("There is error in llat of api/insta/callback 130 ");
+      return NextResponse.redirect(dashboard);
+    }
+    // console.log("api/auth/insta/callback 125 : ",responseLLAT);
 
     // user Data to store in the database
     const userUrl = new URL("https://graph.instagram.com/v26.0/me");
@@ -140,7 +144,7 @@ export async function GET(request) {
     });
 
     const userData = await userRes.json();
-    console.log("api/auth/insta/callback the 142: ",userData);
+    // console.log("api/auth/insta/callback the 142: ",userData);
     if (!userData) {
       const userDoc = await User.findOneAndUpdate(
         { clerkUserId: userId },
@@ -151,7 +155,7 @@ export async function GET(request) {
             instagramAccounts: [
               {
                 instagramUserId: "1",
-                username: "can't access the username",
+                username: "attempt failed",
                 profile_picture: "error in fetching the /me endpoint userData",
                 access_token: llat,
               },
@@ -166,24 +170,31 @@ export async function GET(request) {
       );
 
 
-      console.log("api/auth/insta/callback 169 : ",userDoc);
+      // console.log("api/auth/insta/callback 169 : ",userDoc);
       const length = userDoc.instagramAccounts.length;
-      if (1 < length && length <= 5) {
-        const cond = userDoc.instagramAccounts.username === "attempt failed";
+      if (0 < length && length <= 5) {
+        const cond = userDoc.instagramAccounts[length-1].username === "attempt failed";
+        let num;
+        if(cond){
+          num = Number(userDoc.instagramAccounts[length-1].instagramUserId);
+          num= num+1;
+        }
         cond
           ? (userDoc.instagramAccounts[length - 1] = {
-              instagramUserId: "1",
-              username: "can't access the username",
+              instagramUserId: `${num}`,
+              username: "attempt failed",
               profile_picture: "error in fetching the /me endpoint userData",
               access_token: llat,
             })
           : (userDoc.instagramAccounts[length] = {
               instagramUserId: "1",
-              username: "can't access the username",
+              username: "attempt failed",
               profile_picture: "error in fetching the /me endpoint userData",
               access_token: llat,
             });
       }
+      await userDoc.save();
+      return NextResponse.redirect(dashboard);
     }
     // now i have to just add the userData in the instagramAccounts array
     // const {user_id,username,profile_picture_url} = userData.data[0];

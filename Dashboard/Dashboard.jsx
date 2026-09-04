@@ -39,7 +39,7 @@ function Dashboard() {
       });
 
       const response = await res.json();
-      console.log("response of app/dashboard userData function",response);
+      // console.log("response of app/dashboard userData function",response);
       if (!response.data) {
         setMessage(response.message);
         return;
@@ -61,12 +61,12 @@ function Dashboard() {
       {/**
        * This section is for the Account details
        */}
-      <div className="account-centre">
+      <div className="account-centre flex grid-rows-5">
         {data.map((element) => (
           <AccountCard account={element} key={element.instagramUserId} />
         ))}
         {Array.from({ length: 5 - data.length }).map((ele,index) => (
-          <div id="insta-login" key={index}>
+          <div id="insta-login" key={index} className="m-8">
             <label htmlFor="insta-login"></label>
             <button id="insta-login" onClick={loginFunction} disabled={loading}>
               click here to connect your insta account
