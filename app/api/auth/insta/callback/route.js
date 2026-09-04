@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { User } from "../../../../../services/schemas/account";
 import { clerkClient } from "@clerk/nextjs/server";
 import { successAttempt } from "./helper";
-import {db}  from "../../../services/db"
+import db from "../../../../../services/db"
 
 
 
@@ -76,7 +76,7 @@ export async function GET(request) {
     const { searchParams } = new URL(request.url);
     const code = searchParams.get("code");
     if (!code) {
-      console.log("api/auth/insta/callback error is : ", searchParams.error);
+      console.log("api/auth/insta/callback error is 80: ", searchParams.error);
       errorAttempt(userId, primaryEmail);
       return NextResponse.redirect(dashboard);
     }
@@ -98,7 +98,7 @@ export async function GET(request) {
     if (!response) {
       errorAttempt(userId, primaryEmail);
       console.log(
-        "Code Exchange method in api/auth/insta/callback : ",
+        "Code Exchange method in api/auth/insta/callback 102: ",
         response,
       );
       return NextResponse.redirect(dashboard);
@@ -132,7 +132,7 @@ export async function GET(request) {
     const userUrl = new URL("https://graph.instagram.com/v26.0/me");
     userUrl.searchParams.append(
       "fields",
-      "id,username,profile_picture_url",
+      "user_id,username,profile_picture_url",
     );
     userUrl.searchParams.append("access_token", llat);
     const userRes = await fetch(userUrl, {
@@ -140,7 +140,8 @@ export async function GET(request) {
     });
 
     const userData = await userRes.json();
-    if (!userData.data) {
+    console.log("api/auth/insta/callback the 142: ",userData);
+    if (!userData) {
       const userDoc = await User.findOneAndUpdate(
         { clerkUserId: userId },
         {
@@ -164,6 +165,8 @@ export async function GET(request) {
         },
       );
 
+
+      console.log("api/auth/insta/callback 169 : ",userDoc);
       const length = userDoc.instagramAccounts.length;
       if (1 < length && length <= 5) {
         const cond = userDoc.instagramAccounts.username === "attempt failed";
@@ -184,7 +187,7 @@ export async function GET(request) {
     }
     // now i have to just add the userData in the instagramAccounts array
     // const {user_id,username,profile_picture_url} = userData.data[0];
-    const {id: user_id,username,profile_picture_url} = userData.data;
+    const {user_id,username,profile_picture_url} = userData;
 
 
     await successAttempt(userId, primaryEmail,user_id,username,profile_picture_url,llat);

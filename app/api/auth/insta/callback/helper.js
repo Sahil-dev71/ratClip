@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { User } from "../../../../../services/schemas/account";
-import {db}  from "../../../services/db"
+// import {db}  from "../../../services/db.js"
+import db from "../../../../../services/db"
 
 
 export async function successAttempt(

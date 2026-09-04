@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import {User} from "../../../services/schemas/account"
-import {db}  from "../../../services/db"
+import {db}  from "../../../services/db.js"
 
 export async function GET(request) {
     try {
