@@ -22,13 +22,17 @@ export async function POST(request) {
         error: "There is no link in request body"
       })
     }
-    function name(i){
-      return `link:${i}`;
+    function name(){
+      const id = Math.floor((Math.random()*100+1));
+      return `link:${id}`;
     }
-    let i =0;
+    // let i =0;
    
+    {/**
+      There is a bug that if User submit single then there is duplicacy in the job Name
+      */}
     for(const link of Links){
-     const job = await downloadQueue.add(name(i+1),link,{
+     const job = await downloadQueue.add(name(),link,{
         attempts:3,
         removeOnFail: true,
         removeOnComplete: true,
@@ -38,7 +42,7 @@ export async function POST(request) {
         }
       });
       console.log("The job of every Download Link is : ",job);
-      i++;
+      // i++;
     }
 
 

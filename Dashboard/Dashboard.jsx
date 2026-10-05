@@ -65,6 +65,11 @@ function Dashboard() {
         {data.map((element) => (
           <AccountCard account={element} key={element.instagramUserId} />
         ))}
+
+        {/**
+         * In this section i have to add the pop-up section 
+         * purpose of pop-up : if user is adding already added account 
+         */}
         {Array.from({ length: 5 - data.length }).map((ele,index) => (
           <div id="insta-login" key={index} className="m-8">
             <label htmlFor="insta-login"></label>
