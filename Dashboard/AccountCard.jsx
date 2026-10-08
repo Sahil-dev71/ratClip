@@ -1,5 +1,6 @@
 'use client'
 import React from 'react'
+import LinkCard from "./LinkCard"
 const classname = "bg-gray-400 text-xl text-black m-8 flex-col justify-center align-middle items-center";
 function AccountCard({account, className = classname}) {
   return (
@@ -22,7 +23,7 @@ function AccountCard({account, className = classname}) {
        * this section is for media upload query
        */}
       <div htmlFor="media-upload">
-            <button className='rounded-3xl border-2 border-black bg-gray-500 text-white'>+</button>
+            <LinkCard instagramUserId={account.instagramUserId}/>
       </div>
     </div>
   )

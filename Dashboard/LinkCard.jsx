@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 
-function LinkCard() {
+function LinkCard({ instagramUserId }) {
   const [queued, setQueued] = useState(Array.from({ length: 10 }).fill(false));
   const [links, setLinks] = useState(Array.from({ length: 10 }).fill(""));
   const [message, setMessage] = useState(Array(10).fill(""));
@@ -28,6 +28,15 @@ function LinkCard() {
         );
         return;
       }
+      const isURL = /^https?:\/\//i.test(link);
+      if(!isURL){
+        setMessage(prev=>{
+          const updated = [...prev];
+          updated[index] = "input a valid url";
+          return updated;
+        })
+        return;
+      }
       setQueued((prev) => {
         const updated = [...prev];
         updated[index] = true;
@@ -37,6 +46,7 @@ function LinkCard() {
         method: "POST",
         body: JSON.stringify({
           Links: [link],
+          instagramId: instagramUserId,
         }),
       });
 
@@ -86,8 +96,11 @@ function LinkCard() {
       e.preventDefault();
       console.log("The Entire form data is : ", links);
       const allLinks = links;
+      {/**
+        check that each input is a valid url or not 
+         */}
       const newArray = allLinks.filter((value) => {
-        return value !== "";
+        return /^https?:\/\//i.test(value)&&value !== "";
       });
       if (newArray.length === 0) {
         console.log("There is no link pasted in the field");
@@ -98,7 +111,8 @@ function LinkCard() {
       const res = await fetch("/api/post", {
         method: "POST",
         body: JSON.stringify({
-          Links:newArray,
+          Links: newArray,
+          instagramId: instagramUserId,
         }),
       });
       const response = await res.json();
@@ -160,7 +174,7 @@ function LinkCard() {
             </button>
           </div>
         ))}
-        <button type="submit" disabled={queued.some((val) => val === true)}>
+        <button type="submit" disabled={queued.some((val) => val === false)}>
           Submit All
         </button>
       </form>
