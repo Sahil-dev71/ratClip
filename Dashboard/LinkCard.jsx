@@ -61,7 +61,8 @@ function LinkCard({ instagramUserId }) {
           "The error is in the post route call in submitSingleLink :",
           response.message,
         );
-        console.log(response.error);
+        const error = response.error;
+        console.log(error);
         return;
       }
     } catch (error) {

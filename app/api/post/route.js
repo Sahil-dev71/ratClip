@@ -13,8 +13,11 @@ export async function POST(request) {
         error: "User is not Logged-in",
       });
     }
-    const requestBody = request.links;
-    const instagramId = request.instagramId;
+
+    const body= await request.json();
+    const Links = body.Links;
+    // console.log(Links)
+    const instagramId = body.instagramId;
     if (!Links) {
       console.log("There is no link provided by user api/post");
       return NextResponse.json({
@@ -55,7 +58,7 @@ export async function POST(request) {
           delay: 1000,
         },
       });
-      console.log("The job of every Download Link is : ", job);
+      // console.log("The job of every Download Link is : ", job);
       return NextResponse.json({
         status: 200,
         message: "Link is queued for further processes"
@@ -66,7 +69,7 @@ export async function POST(request) {
     return NextResponse.json({
       status: 500,
       message: "api/post request is failed due to : ",
-      error,
+      error: error,
     });
   }
 }
