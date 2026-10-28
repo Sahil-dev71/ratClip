@@ -58,7 +58,7 @@ export async function POST(request) {
           delay: 1000,
         },
       });
-      // console.log("The job of every Download Link is : ", job);
+      console.log("The job of every Download Link is : ", job);
       return NextResponse.json({
         status: 200,
         message: "Link is queued for further processes"
